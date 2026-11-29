@@ -129,6 +129,7 @@
       font-size: 14px;
       line-height: 1.8;
       text-align: center;
+      overflow-wrap: anywhere;
     }
 
     .success {
@@ -228,23 +229,14 @@
     </div>
   </main>
 
-  <!-- مكتبة Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    // بيانات مشروع Supabase
     const SUPABASE_URL =
       "https://jqfjgcidfmkizozmvpdp.supabase.co";
 
-    // المفتاح العام Publishable Key فقط
     const SUPABASE_KEY =
       "sb_publishable_0W-Kkj20YNcUPEjcFhCc8g_XFyNa6Rh";
-
-    const supabaseClient =
-      window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
 
     const form = document.getElementById("registerForm");
     const button = document.getElementById("registerButton");
@@ -255,85 +247,99 @@
       message.className = "message " + type;
     }
 
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const confirmPassword =
-        document.getElementById("confirmPassword").value;
-
-      message.className = "message";
-      message.textContent = "";
-
-      if (password.length < 6) {
-        showMessage(
-          "كلمة المرور يجب ألا تقل عن 6 أحرف.",
-          "error"
-        );
-        return;
-      }
-
-      if (password !== confirmPassword) {
-        showMessage(
-          "كلمتا المرور غير متطابقتين، برجاء التأكد.",
-          "error"
-        );
-        return;
-      }
-
+    if (!window.supabase) {
+      showMessage(
+        "تعذر تحميل مكتبة التسجيل. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.",
+        "error"
+      );
       button.disabled = true;
-      button.textContent = "جارٍ إنشاء الحساب...";
+    } else {
 
-      try {
-        const { data, error } =
-          await supabaseClient.auth.signUp({
-            email: email,
-            password: password,
-            options: {
-              emailRedirectTo:
-                "https://phnrabi-max.github.io/register.html"
-            }
-          });
+      const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
 
-        if (error) {
-          throw error;
-        }
+      form.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-        if (data.user && !data.session) {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+
+        message.className = "message";
+        message.textContent = "";
+
+        if (password.length < 6) {
           showMessage(
-            "تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة واضغط على رابط التأكيد لتفعيل حسابك، ثم يمكنك تسجيل الدخول.",
-            "success"
+            "كلمة المرور يجب ألا تقل عن 6 أحرف.",
+            "error"
           );
-        } else {
+          return;
+        }
+
+        if (password !== confirmPassword) {
           showMessage(
-            "تم إنشاء الحساب بنجاح.",
-            "success"
+            "كلمتا المرور غير متطابقتين. برجاء التأكد.",
+            "error"
           );
+          return;
         }
 
-        form.reset();
+        button.disabled = true;
+        button.textContent = "جارٍ إنشاء الحساب...";
 
-      } catch (error) {
-        let errorText = "تعذر إنشاء الحساب. برجاء المحاولة مرة أخرى.";
+        try {
+          const { data, error } =
+            await supabaseClient.auth.signUp({
+              email: email,
+              password: password,
+              options: {
+                emailRedirectTo:
+                  "https://phnrabi-max.github.io/register.html"
+              }
+            });
 
-        if (error.message.includes("already registered")) {
-          errorText = "هذا البريد الإلكتروني مسجل بالفعل.";
-        } else if (error.message.includes("Password")) {
-          errorText = "كلمة المرور غير مقبولة. برجاء اختيار كلمة مرور أخرى.";
-        } else if (error.message.includes("email")) {
-          errorText = "تأكد من صحة البريد الإلكتروني.";
-        } else if (error.message.includes("rate limit")) {
-          errorText = "تمت محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.";
+          if (error) {
+            throw error;
+          }
+
+          if (data.user && !data.session) {
+            showMessage(
+              "تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة واضغط على رابط التأكيد لتفعيل حسابك.",
+              "success"
+            );
+          } else if (data.user && data.session) {
+            showMessage(
+              "تم إنشاء الحساب بنجاح.",
+              "success"
+            );
+          } else {
+            showMessage(
+              "لم تكتمل عملية التسجيل. حاول مرة أخرى.",
+              "error"
+            );
+          }
+
+          form.reset();
+
+        } catch (error) {
+
+          console.error("Supabase signup error:", error);
+
+          showMessage(
+            "تعذر إنشاء الحساب. تفاصيل الخطأ: " +
+            (error.message || "خطأ غير معروف"),
+            "error"
+          );
+
+        } finally {
+          button.disabled = false;
+          button.textContent = "إنشاء حساب جديد";
         }
-
-        showMessage(errorText, "error");
-
-      } finally {
-        button.disabled = false;
-        button.textContent = "إنشاء حساب جديد";
-      }
-    });
+      });
+    }
   </script>
 
 </body>
