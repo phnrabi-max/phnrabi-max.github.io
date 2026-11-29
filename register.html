@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b3a">
+
+  <title>إنشاء حساب طالب | أكاديمية مستر محمد ربيع</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Cairo", sans-serif;
+      background: linear-gradient(135deg, #06152e, #103d70);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .card {
+      background: #fff;
+      color: #172b4d;
+      padding: 32px 26px;
+      border-radius: 22px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.25);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .logo-icon {
+      width: 76px;
+      height: 76px;
+      margin: auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0879c9, #00b8d9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 35px;
+      font-weight: 800;
+    }
+
+    h1 {
+      font-size: 23px;
+      margin: 14px 0 5px;
+      color: #09264b;
+    }
+
+    .subtitle {
+      color: #718096;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .field {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 7px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #d6dfeb;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+      background: #f9fbfd;
+    }
+
+    input:focus {
+      border-color: #0788d1;
+      box-shadow: 0 0 0 3px rgba(7,136,209,.12);
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 14px;
+      margin-top: 7px;
+      background: linear-gradient(90deg, #0879c9, #00a9d4);
+      color: white;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .success {
+      display: block;
+      color: #12613b;
+      background: #e7f8ef;
+      border: 1px solid #b6e8ca;
+    }
+
+    .error {
+      display: block;
+      color: #a32626;
+      background: #fff0f0;
+      border: 1px solid #f2c4c4;
+    }
+
+    .footer {
+      text-align: center;
+      color: #d7e7f8;
+      font-size: 12px;
+      margin-top: 20px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 420px) {
+      .card {
+        padding: 26px 19px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+    <section class="card">
+
+      <div class="logo">
+        <div class="logo-icon">م</div>
+        <h1>أكاديمية مستر محمد ربيع</h1>
+        <p class="subtitle">إنشاء حساب طالب جديد</p>
+      </div>
+
+      <form id="registerForm">
+
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="example@gmail.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="password">كلمة المرور</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="أدخل كلمة المرور"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">تأكيد كلمة المرور</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="أعد كتابة كلمة المرور"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          >
+        </div>
+
+        <button type="submit" id="registerButton">
+          إنشاء حساب جديد
+        </button>
+
+      </form>
+
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    </section>
+
+    <div class="footer">
+      جميع الحقوق محفوظة © أكاديمية مستر محمد ربيع
+    </div>
+  </main>
+
+  <!-- مكتبة Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // بيانات مشروع Supabase
+    const SUPABASE_URL =
+      "https://jqfjgcidfmkizozmvpdp.supabase.co";
+
+    // المفتاح العام Publishable Key فقط
+    const SUPABASE_KEY =
+      "sb_publishable_0W-Kkj20YNcUPEjcFhCc8g_XFyNa6Rh";
+
+    const supabaseClient =
+      window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+
+    const form = document.getElementById("registerForm");
+    const button = document.getElementById("registerButton");
+    const message = document.getElementById("message");
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+      message.className = "message";
+      message.textContent = "";
+
+      if (password.length < 6) {
+        showMessage(
+          "كلمة المرور يجب ألا تقل عن 6 أحرف.",
+          "error"
+        );
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showMessage(
+          "كلمتا المرور غير متطابقتين، برجاء التأكد.",
+          "error"
+        );
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "جارٍ إنشاء الحساب...";
+
+      try {
+        const { data, error } =
+          await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+              emailRedirectTo:
+                "https://phnrabi-max.github.io/register.html"
+            }
+          });
+
+        if (error) {
+          throw error;
+        }
+
+        if (data.user && !data.session) {
+          showMessage(
+            "تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة واضغط على رابط التأكيد لتفعيل حسابك، ثم يمكنك تسجيل الدخول.",
+            "success"
+          );
+        } else {
+          showMessage(
+            "تم إنشاء الحساب بنجاح.",
+            "success"
+          );
+        }
+
+        form.reset();
+
+      } catch (error) {
+        let errorText = "تعذر إنشاء الحساب. برجاء المحاولة مرة أخرى.";
+
+        if (error.message.includes("already registered")) {
+          errorText = "هذا البريد الإلكتروني مسجل بالفعل.";
+        } else if (error.message.includes("Password")) {
+          errorText = "كلمة المرور غير مقبولة. برجاء اختيار كلمة مرور أخرى.";
+        } else if (error.message.includes("email")) {
+          errorText = "تأكد من صحة البريد الإلكتروني.";
+        } else if (error.message.includes("rate limit")) {
+          errorText = "تمت محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.";
+        }
+
+        showMessage(errorText, "error");
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "إنشاء حساب جديد";
+      }
+    });
+  </script>
+
+</body>
+</html>
